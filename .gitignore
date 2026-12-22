@@ -1,2 +1,5 @@
 # macOS 目录元数据
 .DS_Store
+
+# 本地生成的静态站点
+/dist/
