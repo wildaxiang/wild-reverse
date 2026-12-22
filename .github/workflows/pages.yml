@@ -2,6 +2,13 @@ name: 发布野生逆向
 on:
   push:
     branches: [main]
+    paths:
+      - 'README.md'
+      - '[0-9][0-9]-*.md'
+      - 'assets/**/*.png'
+      - 'site/**'
+      - '!site/README.md'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,12 +22,19 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: sudo apt-get update && sudo apt-get install -y pandoc
-      - run: python3 -I site/build.py && node --check dist/reader.js
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: site/requirements.txt
+      - name: 安装 Markdown 解析依赖
+        run: python -m pip install -r site/requirements.txt
+      - name: 生成并检查静态站点
+        run: python -I site/build.py && node --check dist/reader.js
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
   deploy:

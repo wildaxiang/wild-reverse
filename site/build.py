@@ -5,8 +5,11 @@ from pathlib import Path
 from urllib.parse import unquote
 import re
 import shutil
-import subprocess
 import sys
+
+from markdown_it import MarkdownIt
+
+markdown = MarkdownIt('commonmark', {'html': False}).enable('table')
 
 SITE = Path(__file__).resolve().parent
 ROOT = SITE.parent
@@ -64,7 +67,21 @@ def figure(match, n):
 def chapter(p):
     n = p.stem[:2]
     raw = p.read_text().split('\n[返回首页]')[0].split('\n', 1)[1]
-    body = subprocess.run(['pandoc','-f','gfm-raw_html','-t','html5','--wrap=none'],input=raw,text=True,capture_output=True,check=True).stdout
+    # 延续原来的中文目录锚点，保留标题中的行内代码。
+    used = set()
+    def heading(match):
+        label = match[1]
+        text = unescape(re.sub(r'<[^>]+>', '', label)).lower()
+        slug = re.sub(r'\s+', '-', re.sub(r'[^\w\s-]', '', text).strip()) or 'section'
+        anchor = slug
+        suffix = 1
+        while anchor in used:
+            anchor = f'{slug}-{suffix}'
+            suffix += 1
+        used.add(anchor)
+        return f'<h2 id="{anchor}">{label}</h2>'
+
+    body = re.sub(r'<h2>(.*?)</h2>', heading, markdown.render(raw))
     body = re.sub(r'<p><a href="[^"]+"><img src="([^"]+)" alt="([^"]+)"\s*/?></a></p>', lambda m: figure(m,n),body)
     body = re.sub(r'href="([^"#]+\.md)"',lambda m: 'href="'+links[unquote(m[1])]+'"' if '://' not in m[1] else m[0],body)
     body = body.replace('<table>', '<div class="scroll" tabindex="0"><table>').replace('</table>', '</table></div>')
