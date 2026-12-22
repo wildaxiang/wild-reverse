@@ -101,7 +101,13 @@ def chapter(p):
 def gallery():
     cards = []
     for i,(n,src,alt) in enumerate(images):
-        label = {'02-run-files':'我写的代码怎么运行？','02-read-files':'拿到软件能还原什么？'}.get(Path(src).stem,titles[n])
+        label = {
+            '02-run-files': '我写的代码怎么运行？',
+            '02-read-files': '拿到软件能还原什么？',
+            '02-when-disassembly': '什么时候要看反汇编？',
+            '06-timer': '按钮改了，为什么时间没变？',
+            '06-add-time': '加个按钮，一定要重新编译吗？',
+        }.get(Path(src).stem, titles[n])
         cards.append(f'''<section><a data-image="{i}" href="{src}"><img src="{src}" width="1024" height="1536" loading="lazy" alt="{alt}"></a><a href="{n}.html"><small>{n}</small>{label} ↗</a></section>''')
     page('gallery','图解速查',f'<div class="gallery"><img src="art/think.webp" alt="" class="thinking"><h1>图解速查</h1><p>点图放大，点标题读原文。</p><div class="grid">{"".join(cards)}</div></div>','浏览全部软件逆向知识图解。')
 
