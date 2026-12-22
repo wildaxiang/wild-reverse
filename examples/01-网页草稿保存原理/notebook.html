@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>草稿实验室</title>
+<style>
+  :root { color-scheme: light dark; font: 17px/1.6 system-ui, sans-serif; }
+  body { margin: 10vh auto; max-width: 34rem; padding: 0 1rem; }
+  textarea { display: block; box-sizing: border-box; width: 100%; margin: .5rem 0 1rem; padding: .8rem; border-radius: .5rem; font: inherit; }
+  button { padding: .45rem 1.4rem; color: white; background: #146454; border: 0; border-radius: .4rem; font: inherit; cursor: pointer; }
+  output { margin-left: 1rem; }
+</style>
+<main>
+  <h1>草稿实验室</h1>
+  <p>只输入虚构的测试文字。请勿分享页面地址。</p>
+  <label for="draft">我的草稿（最多 120 字符）</label>
+  <textarea id="draft" rows="5" maxlength="120" autocomplete="off"></textarea>
+  <button id="save">保存</button><output id="message" aria-live="polite"></output>
+</main>
+<script>
+  const draft = document.querySelector('#draft');
+  const message = document.querySelector('#message');
+  function restore() {
+    try {
+      draft.value = decodeURIComponent(location.hash.slice(1)).slice(0, 120);
+      message.textContent = draft.value ? '已保存' : '空白草稿';
+    } catch {
+      draft.value = '';
+      message.textContent = '地址格式错误，无法恢复';
+    }
+  }
+  draft.oninput = () => { message.textContent = '未保存'; };
+  document.querySelector('#save').onclick = () => {
+    location.hash = encodeURIComponent(draft.value);
+    message.textContent = '已保存';
+  };
+  window.addEventListener('hashchange', restore);
+  restore();
+</script>
+</html>
